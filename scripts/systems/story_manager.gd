@@ -31,9 +31,9 @@ var missions: Array[Dictionary] = [
     },
     {
         "title": "নতুন বন্ধুর সঙ্গে পরিচয়",
-        "speaker": "রাফি",
-        "dialogue": "তুমি নতুন? আমার নাম রাফি।",
-        "subtitle": "Are you new here? My name is Rafi."
+        "speaker": "ইয়ামিন",
+        "dialogue": "তুমি নতুন? আমার নাম ইয়ামিন।",
+        "subtitle": "Are you new here? My name is Yeamin."
     },
     {
         "title": "প্রথম স্কুলের দিন",
