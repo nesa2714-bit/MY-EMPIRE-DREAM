@@ -166,66 +166,146 @@ func _school(pos: Vector3) -> void:
         _box("School window %d" % i, pos+Vector3(-5+i*3.3,1.8,4.08), Vector3(1.2,1.2,0.12), Color("#5e8991"))
 
 
+
 func _npc(label: String, pos: Vector3, color: Color) -> Node3D:
     var root := Node3D.new()
     root.name = label
     root.position = pos
     add_child(root)
 
-    # Torso
+    var skin := _material(Color("#b98260"))
+    var hair_mat := _material(Color("#211b18"))
+    var shirt_mat := _material(color)
+    var trouser_mat := _material(Color("#303b4b"))
+    var shoe_mat := _material(Color("#242424"))
+    var eye_mat := _material(Color("#ffffff"))
+    var pupil_mat := _material(Color("#211b18"))
+
+    # Body and shirt
     var torso := MeshInstance3D.new()
     var torso_mesh := CapsuleMesh.new()
-    torso_mesh.radius = 0.25
-    torso_mesh.height = 0.85
+    torso_mesh.radius = 0.27
+    torso_mesh.height = 0.9
     torso.mesh = torso_mesh
-    torso.position = Vector3(0, 1.05, 0)
-    torso.material_override = _material(color)
+    torso.position = Vector3(0, 1.02, 0)
+    torso.material_override = shirt_mat
     root.add_child(torso)
+
+    # Neck
+    var neck := MeshInstance3D.new()
+    var neck_mesh := CylinderMesh.new()
+    neck_mesh.top_radius = 0.09
+    neck_mesh.bottom_radius = 0.09
+    neck_mesh.height = 0.18
+    neck.mesh = neck_mesh
+    neck.position = Vector3(0, 1.53, 0)
+    neck.material_override = skin
+    root.add_child(neck)
 
     # Head
     var head := MeshInstance3D.new()
     var head_mesh := SphereMesh.new()
-    head_mesh.radius = 0.19
-    head_mesh.height = 0.38
+    head_mesh.radius = 0.22
+    head_mesh.height = 0.48
     head.mesh = head_mesh
-    head.position = Vector3(0, 1.72, 0)
-    head.material_override = _material(Color("#a87556"))
+    head.position = Vector3(0, 1.76, 0)
+    head.material_override = skin
     root.add_child(head)
 
     # Hair
     var hair := MeshInstance3D.new()
     var hair_mesh := SphereMesh.new()
-    hair_mesh.radius = 0.195
-    hair_mesh.height = 0.22
+    hair_mesh.radius = 0.225
+    hair_mesh.height = 0.20
     hair.mesh = hair_mesh
-    hair.position = Vector3(0, 1.85, -0.035)
-    hair.material_override = _material(Color("#25201c"))
+    hair.position = Vector3(0, 1.94, 0.015)
+    hair.material_override = hair_mat
     root.add_child(hair)
+
+    # Eyes and pupils
+    for side in [-1.0, 1.0]:
+        var eye := MeshInstance3D.new()
+        var eye_mesh := SphereMesh.new()
+        eye_mesh.radius = 0.035
+        eye_mesh.height = 0.045
+        eye.mesh = eye_mesh
+        eye.position = Vector3(side * 0.075, 1.79, -0.195)
+        eye.material_override = eye_mat
+        root.add_child(eye)
+
+        var pupil := MeshInstance3D.new()
+        var pupil_mesh := SphereMesh.new()
+        pupil_mesh.radius = 0.018
+        pupil_mesh.height = 0.025
+        pupil.mesh = pupil_mesh
+        pupil.position = Vector3(side * 0.075, 1.79, -0.225)
+        pupil.material_override = pupil_mat
+        root.add_child(pupil)
+
+        # Ears
+        var ear := MeshInstance3D.new()
+        var ear_mesh := SphereMesh.new()
+        ear_mesh.radius = 0.055
+        ear_mesh.height = 0.09
+        ear.mesh = ear_mesh
+        ear.position = Vector3(side * 0.215, 1.74, 0)
+        ear.material_override = skin
+        root.add_child(ear)
+
+    # Nose
+    var nose := MeshInstance3D.new()
+    var nose_mesh := SphereMesh.new()
+    nose_mesh.radius = 0.045
+    nose_mesh.height = 0.075
+    nose.mesh = nose_mesh
+    nose.position = Vector3(0, 1.72, -0.22)
+    nose.material_override = skin
+    root.add_child(nose)
 
     # Arms
     for side in [-1.0, 1.0]:
         var arm := MeshInstance3D.new()
+        arm.name = "ArmLeft" if side < 0 else "ArmRight"
         var arm_mesh := CapsuleMesh.new()
         arm_mesh.radius = 0.085
-        arm_mesh.height = 0.65
+        arm_mesh.height = 0.62
         arm.mesh = arm_mesh
-        arm.position = Vector3(side * 0.31, 1.05, 0)
-        arm.rotation.z = side * -0.12
-        arm.material_override = _material(color)
+        arm.position = Vector3(side * 0.32, 1.02, 0)
+        arm.rotation.z = side * -0.10
+        arm.material_override = shirt_mat
         root.add_child(arm)
 
-    # Legs
+        var hand := MeshInstance3D.new()
+        var hand_mesh := SphereMesh.new()
+        hand_mesh.radius = 0.09
+        hand_mesh.height = 0.12
+        hand.mesh = hand_mesh
+        hand.position = Vector3(side * 0.34, 0.67, 0)
+        hand.material_override = skin
+        root.add_child(hand)
+
+    # Legs and shoes
     for side in [-1.0, 1.0]:
         var leg := MeshInstance3D.new()
+        leg.name = "LegLeft" if side < 0 else "LegRight"
         var leg_mesh := CapsuleMesh.new()
-        leg_mesh.radius = 0.105
-        leg_mesh.height = 0.72
+        leg_mesh.radius = 0.11
+        leg_mesh.height = 0.70
         leg.mesh = leg_mesh
-        leg.position = Vector3(side * 0.13, 0.36, 0)
-        leg.material_override = _material(Color("#343b4a"))
+        leg.position = Vector3(side * 0.14, 0.34, 0)
+        leg.material_override = trouser_mat
         root.add_child(leg)
 
+        var shoe := MeshInstance3D.new()
+        var shoe_mesh := BoxMesh.new()
+        shoe_mesh.size = Vector3(0.20, 0.12, 0.32)
+        shoe.mesh = shoe_mesh
+        shoe.position = Vector3(side * 0.14, 0.07, -0.07)
+        shoe.material_override = shoe_mat
+        root.add_child(shoe)
+
     return root
+
 
 
 func _cylinder(label: String, pos: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
