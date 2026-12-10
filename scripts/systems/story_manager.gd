@@ -82,29 +82,4 @@ func show_current_mission() -> void:
         mission["speaker"],
         mission["dialogue"],
         mission["subtitle"]
-    )
-
-func complete_mission() -> void:
-    current_mission += 1
-    show_current_mission()
-
-func get_english_subtitle() -> String:
-    if current_mission >= missions.size():
-        return ""
-    return missions[current_mission]["subtitle"]
-
-        dialogue_changed.emit("গল্প", "এই অধ্যায়ের কাজ শেষ।")
-        return
-
-    var mission: Dictionary = missions[current_mission]
-    mission_changed.emit(mission["title"])
-    dialogue_changed.emit(mission["speaker"], mission["dialogue"])
-
-func complete_mission() -> void:
-    current_mission += 1
-    show_current_mission()
-
-func get_english_subtitle() -> String:
-    if current_mission >= missions.size():
-        return ""
-    return missions[current_mission]["subtitle"]
+    
