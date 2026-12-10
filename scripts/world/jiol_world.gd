@@ -59,7 +59,7 @@ func _make_village() -> void:
     _school(Vector3(57,0,4))
     actors["mother"] = _npc("মা", Vector3(-14,0,1), Color("#874c70"))
     actors["father"] = _npc("বাবা", Vector3(-5,0,5), Color("#9c8057"))
-    actors["friend"] = _npc("রাফি", Vector3(61,0,7), Color("#b66c36"))
+    actors["friend"] = _npc("ইয়ামিন", Vector3(61,0,7), Color("#b66c36"))
     props["bag"] = _box("School bag", Vector3(-4,0.45,10), Vector3(0.6,0.8,0.4), Color("#543b2b"))
     actors["school"] = null
 
@@ -101,10 +101,10 @@ func _interact() -> void:
         return
     if target == "friend":
         if player.global_position.distance_to(Vector3(61,0,7)) < 4:
-            StoryManager.say("রাফি", "তুমি নতুন? আমার নাম রাফি।", "Rafi: Are you new here? My name is Rafi.")
+            StoryManager.say("ইয়ামিন", "তুমি নতুন? আমার নাম ইয়ামিন।", "Yeamin: Are you new here? My name is Yeamin.")
             StoryManager.complete_target("friend")
         else:
-            StoryManager.say("জোবায়ের", "রাফির সঙ্গে পরিচিত হতে হবে।", "Zobayer: I should meet Rafi.")
+            StoryManager.say("জোবায়ের", "ইয়ামিনের সঙ্গে পরিচিত হতে হবে।", "Zobayer: I should meet Yeamin.")
 
 func _box(label: String, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
     var node := MeshInstance3D.new()
