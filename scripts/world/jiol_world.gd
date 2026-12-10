@@ -76,7 +76,10 @@ func _spawn_hud() -> void:
     hud.camera_toggle_requested.connect(player.toggle_camera_mode)
 
 func _interact() -> void:
+
+func _interact() -> void:
     var target := StoryManager.current_target()
+
     if target == "school":
         if player.global_position.distance_to(Vector3(57,0,4)) < 13:
             StoryManager.say("শিক্ষক", "স্বাগতম। নতুন ক্লাসে তোমাকে স্বাগতম।", "Teacher: Welcome to your new class.")
@@ -84,6 +87,7 @@ func _interact() -> void:
         else:
             StoryManager.say("জোবায়ের", "স্কুলটা ওই রাস্তার শেষ দিকে।", "Zobayer: The school is at the end of the road.")
         return
+
     if target == "bag":
         if player.global_position.distance_to(Vector3(-4,0,10)) < 4:
             StoryManager.say("বাবা", "মন দিয়ে পড়াশোনা করো বাবা।", "Father: Study hard, son.")
@@ -92,19 +96,37 @@ func _interact() -> void:
         else:
             StoryManager.say("জোবায়ের", "আমার স্কুলব্যাগটা নিতে হবে।", "Zobayer: I need to pick up my school bag.")
         return
+
     if target == "mother":
         if player.global_position.distance_to(Vector3(-14,0,1)) < 4:
+            _face_player("mother")
             StoryManager.say("মা", "সাবধানে যেও বাবা। স্কুল থেকে ফিরে এসো।", "Mother: Be careful, son. Come home after school.")
             StoryManager.complete_target("mother")
         else:
             StoryManager.say("জোবায়ের", "মায়ের সঙ্গে কথা বলা দরকার।", "Zobayer: I should talk to my mother.")
         return
+
     if target == "friend":
         if player.global_position.distance_to(Vector3(61,0,7)) < 4:
+            _face_player("friend")
             StoryManager.say("ইয়ামিন", "তুমি নতুন? আমার নাম ইয়ামিন।", "Yeamin: Are you new here? My name is Yeamin.")
             StoryManager.complete_target("friend")
         else:
             StoryManager.say("জোবায়ের", "ইয়ামিনের সঙ্গে পরিচিত হতে হবে।", "Zobayer: I should meet Yeamin.")
+
+func _face_player(actor_name: String) -> void:
+    if not actors.has(actor_name):
+        return
+
+    var actor: Node3D = actors[actor_name]
+    var direction := player.global_position - actor.global_position
+    direction.y = 0
+
+    if direction.length() > 0.1:
+        actor.look_at(
+            actor.global_position + direction,
+            Vector3.UP
+        )
 
 func _box(label: String, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
     var node := MeshInstance3D.new()
