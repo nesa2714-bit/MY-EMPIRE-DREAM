@@ -14,8 +14,25 @@ func _ready() -> void:
     _make_village()
     _spawn_player()
     _spawn_hud()
-    SaveManager.load_game()
-    StoryManager.say("জোবায়ের", "মা, আজ আমার স্কুলে যাওয়ার প্রথম দিন।", "Zobayer: Ma, today is my first day at school.")
+
+    var saved_data: Dictionary = SaveManager.load_game()
+
+    if saved_data.has("player"):
+        var player_data: Dictionary = saved_data["player"]
+        if player_data.has("position"):
+            player.position = Vector3(
+                player_data["position"][0],
+                player_data["position"][1],
+                player_data["position"][2]
+            )
+
+    StoryManager.target_index = 0
+    StoryManager.mission_changed.emit("স্কুলব্যাগ সংগ্রহ করো")
+    StoryManager.say(
+        "জোবায়ের",
+        "মা, আজ আমার স্কুলে যাওয়ার প্রথম দিন।",
+        "Zobayer: Ma, today is my first day at school."
+    )
 
 func _make_lighting() -> void:
     var world_env := WorldEnvironment.new()
