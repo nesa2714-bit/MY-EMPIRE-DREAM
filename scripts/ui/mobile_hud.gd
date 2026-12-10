@@ -48,6 +48,8 @@ func _ready() -> void:
     _add_action_button(root, "RUN", Vector2(-220, -190), Vector2(0.5, 1.0), _toggle_sprint)
     _add_action_button(root, "ACTION", Vector2(-220, -105), Vector2(1.0, 1.0), _request_interaction)
     _add_action_button(root, "CAMERA", Vector2(-120, -190), Vector2(1.0, 1.0), _toggle_camera)
+_add_action_button(root, "SAVE", Vector2(-220, 15), Vector2(1.0, 0.0), _save_game)
+_add_action_button(root, "LOAD", Vector2(-120, 15), Vector2(1.0, 0.0), _load_game)
 
     StoryManager.dialogue_changed.connect(_on_dialogue_changed)
     StoryManager.subtitle_changed.connect(_on_subtitle_changed)
@@ -114,3 +116,28 @@ func _on_subtitle_changed(subtitle: String) -> void:
 
 func _on_mission_changed(mission_title: String) -> void:
     mission_label.text = "কাজ: " + mission_title
+func _save_game() -> void:
+    if player == null:
+        return
+
+    var data := {
+        "position": [
+            player.position.x,
+            player.position.y,
+            player.position.z
+        ]
+    }
+
+    if SaveManager.save_game(data):
+        dialogue_label.text = "গেম সেভ হয়েছে!"
+
+
+func _load_game() -> void:
+    var data: Dictionary = SaveManager.load_game()
+
+    if data.has("player") and data["player"].has("position"):
+        var pos = data["player"]["position"]
+        player.position = Vector3(pos[0], pos[1], pos[2])
+        dialogue_label.text = "সেভ করা গেম লোড হয়েছে!"
+    else:
+        dialogue_label.text = "কোনো সেভ পাওয়া যায়নি।"
