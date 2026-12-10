@@ -146,10 +146,31 @@ func _school(pos: Vector3) -> void:
 
 func _npc(label: String, pos: Vector3, color: Color) -> Node3D:
     var root := Node3D.new()
+    root.name = label
     root.position = pos
     add_child(root)
-    _cylinder("NPC body", pos+Vector3(0,0.75,0), 0.32, 1.15, color)
-    _sphere("NPC head", pos+Vector3(0,1.55,0), 0.24, Color("#8e6045"))
+
+    var body := MeshInstance3D.new()
+    body.name = "NPC body"
+    var body_mesh := CylinderMesh.new()
+    body_mesh.top_radius = 0.32
+    body_mesh.bottom_radius = 0.32
+    body_mesh.height = 1.15
+    body.mesh = body_mesh
+    body.position = Vector3(0, 0.75, 0)
+    body.material_override = _material(color)
+    root.add_child(body)
+
+    var head := MeshInstance3D.new()
+    head.name = "NPC head"
+    var head_mesh := SphereMesh.new()
+    head_mesh.radius = 0.24
+    head_mesh.height = 0.48
+    head.mesh = head_mesh
+    head.position = Vector3(0, 1.55, 0)
+    head.material_override = _material(Color("#8e6045"))
+    root.add_child(head)
+
     return root
 
 func _cylinder(label: String, pos: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
