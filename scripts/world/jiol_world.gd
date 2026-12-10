@@ -337,6 +337,7 @@ func _sphere(label: String, pos: Vector3, radius: float, color: Color) -> MeshIn
 func _tree(pos: Vector3) -> void:
     _cylinder("Tree trunk", pos+Vector3(0,1.2,0), 0.25, 2.4, Color("#725039"))
     _sphere("Tree canopy", pos+Vector3(0,3,0), 1.5, Color("#3e713d"))
+
 var animation_clock: float = 0.0
 
 func _process(delta: float) -> void:
@@ -346,8 +347,8 @@ func _process(delta: float) -> void:
         if not is_instance_valid(actor):
             continue
 
+        var is_walking: bool = bool(actor.get_meta("is_walking", false))
         var phase: float = float(actor.get_instance_id() % 100) * 0.01
-        var swing: float = sin(animation_clock * 2.2 + phase)
 
         var arm_left := actor.get_node_or_null("ArmLeft")
         var arm_right := actor.get_node_or_null("ArmRight")
@@ -355,13 +356,27 @@ func _process(delta: float) -> void:
         var leg_right := actor.get_node_or_null("LegRight")
         var torso := actor.get_node_or_null("Torso")
 
-        if arm_left:
-            arm_left.rotation.z = swing * 0.16
-        if arm_right:
-            arm_right.rotation.z = -swing * 0.16
-        if leg_left:
-            leg_left.rotation.z = -swing * 0.10
-        if leg_right:
-            leg_right.rotation.z = swing * 0.10
+        if is_walking:
+            var swing: float = sin(animation_clock * 5.0 + phase)
+
+            if arm_left:
+                arm_left.rotation.z = swing * 0.35
+            if arm_right:
+                arm_right.rotation.z = -swing * 0.35
+            if leg_left:
+                leg_left.rotation.z = -swing * 0.30
+            if leg_right:
+                leg_right.rotation.z = swing * 0.30
+        else:
+            if arm_left:
+                arm_left.rotation.z = -0.10
+            if arm_right:
+                arm_right.rotation.z = 0.10
+            if leg_left:
+                leg_left.rotation.z = 0.0
+            if leg_right:
+                leg_right.rotation.z = 0.0
+
         if torso:
-            torso.position.y = 1.02 + abs(swing) * 0.025
+            var breathing: float = sin(animation_clock * 1.5 + phase) * 0.008
+            torso.position.y = 1.02 + breathing
