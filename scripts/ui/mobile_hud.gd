@@ -48,8 +48,8 @@ func _ready() -> void:
     _add_action_button(root, "RUN", Vector2(-220, -190), Vector2(0.5, 1.0), _toggle_sprint)
     _add_action_button(root, "ACTION", Vector2(-220, -105), Vector2(1.0, 1.0), _request_interaction)
     _add_action_button(root, "CAMERA", Vector2(-120, -190), Vector2(1.0, 1.0), _toggle_camera)
-_add_action_button(root, "SAVE", Vector2(-220, 15), Vector2(1.0, 0.0), _save_game)
-_add_action_button(root, "LOAD", Vector2(-120, 15), Vector2(1.0, 0.0), _load_game)
+    _add_action_button(root, "SAVE", Vector2(-220, 15), Vector2(1.0, 0.0), _save_game)
+    _add_action_button(root, "LOAD", Vector2(-120, 15), Vector2(1.0, 0.0), _load_game)
 
     StoryManager.dialogue_changed.connect(_on_dialogue_changed)
     StoryManager.subtitle_changed.connect(_on_subtitle_changed)
