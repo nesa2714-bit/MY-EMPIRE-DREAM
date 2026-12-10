@@ -75,7 +75,6 @@ func _spawn_hud() -> void:
     hud.interaction_requested.connect(_interact)
     hud.camera_toggle_requested.connect(player.toggle_camera_mode)
 
-func _interact() -> void:
 
 func _interact() -> void:
     var target := StoryManager.current_target()
