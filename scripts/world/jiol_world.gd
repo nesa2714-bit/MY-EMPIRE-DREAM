@@ -25,8 +25,7 @@ func _ready() -> void:
                 player_data["position"][1],
                 player_data["position"][2]
             )
-
-            StoryManager.start_story()
+    StoryManager.start_story()
 
 func _make_lighting() -> void:
     var world_env := WorldEnvironment.new()
