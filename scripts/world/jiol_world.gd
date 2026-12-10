@@ -1,0 +1,172 @@
+extends Node3D
+
+const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const HUD_SCRIPT := preload("res://scripts/ui/mobile_hud.gd")
+
+var player: PlayerController
+var hud: CanvasLayer
+var actors: Dictionary = {}
+var props: Dictionary = {}
+
+func _ready() -> void:
+    _make_lighting()
+    _make_terrain()
+    _make_village()
+    _spawn_player()
+    _spawn_hud()
+    SaveManager.load_game()
+    StoryManager.say("জোবায়ের", "মা, আজ আমার স্কুলে যাওয়ার প্রথম দিন।", "Zobayer: Ma, today is my first day at school.")
+
+func _make_lighting() -> void:
+    var world_env := WorldEnvironment.new()
+    var env := Environment.new()
+    env.background_mode = Environment.BG_SKY
+    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    env.ambient_light_color = Color(0.72, 0.78, 0.72)
+    env.ambient_light_energy = 0.8
+    world_env.environment = env
+    add_child(world_env)
+    var sun := DirectionalLight3D.new()
+    sun.rotation_degrees = Vector3(-48, -32, 0)
+    sun.light_energy = 1.1
+    sun.shadow_enabled = true
+    add_child(sun)
+
+func _make_terrain() -> void:
+    _box("Village earth", Vector3(0,-0.4,0), Vector3(220,0.8,160), Color("#789052"))
+    _box("Jiol dirt road", Vector3(0,0.02,4), Vector3(190,0.08,7), Color("#a78a61"))
+    _box("Road edge", Vector3(0,0.03,0.2), Vector3(190,0.06,0.3), Color("#c2a57a"))
+    for i in range(12):
+        var x := -82.0 + i * 15.0
+        _box("Rice paddy %02d" % i, Vector3(x,-0.02,-25), Vector3(12,0.12,28), Color("#79a94e"))
+        _tree(Vector3(x-5,0,-8))
+        _tree(Vector3(x+4,0,-10))
+    _box("Pond", Vector3(-34,0.02,25), Vector3(18,0.12,10), Color("#4c9ca5"))
+
+func _make_village() -> void:
+    _house(Vector3(-12,0,4), "Family home", Color("#c5a77b"))
+    _mosque(Vector3(8,0,-13))
+    _school(Vector3(57,0,4))
+    actors["mother"] = _npc("মা", Vector3(-14,0,1), Color("#874c70"))
+    actors["father"] = _npc("বাবা", Vector3(-5,0,5), Color("#9c8057"))
+    actors["friend"] = _npc("রাফি", Vector3(61,0,7), Color("#b66c36"))
+    props["bag"] = _box("School bag", Vector3(-4,0.45,10), Vector3(0.6,0.8,0.4), Color("#543b2b"))
+    actors["school"] = null
+
+func _spawn_player() -> void:
+    player = PLAYER_SCENE.instantiate()
+    player.position = Vector3(-21,0.1,9)
+    add_child(player)
+
+func _spawn_hud() -> void:
+    hud = HUD_SCRIPT.new()
+    add_child(hud)
+    hud.setup(player)
+    hud.interaction_requested.connect(_interact)
+    hud.camera_toggle_requested.connect(player.toggle_camera_mode)
+
+func _interact() -> void:
+    var target := StoryManager.current_target()
+    if target == "school":
+        if player.global_position.distance_to(Vector3(57,0,4)) < 13:
+            StoryManager.say("শিক্ষক", "স্বাগতম। নতুন ক্লাসে তোমাকে স্বাগতম।", "Teacher: Welcome to your new class.")
+            StoryManager.complete_target("school")
+        else:
+            StoryManager.say("জোবায়ের", "স্কুলটা ওই রাস্তার শেষ দিকে।", "Zobayer: The school is at the end of the road.")
+        return
+    if target == "bag":
+        if player.global_position.distance_to(Vector3(-4,0,10)) < 4:
+            StoryManager.say("বাবা", "মন দিয়ে পড়াশোনা করো বাবা।", "Father: Study hard, son.")
+            props.bag.visible = false
+            StoryManager.complete_target("bag")
+        else:
+            StoryManager.say("জোবায়ের", "আমার স্কুলব্যাগটা নিতে হবে।", "Zobayer: I need to pick up my school bag.")
+        return
+    if target == "mother":
+        if player.global_position.distance_to(Vector3(-14,0,1)) < 4:
+            StoryManager.say("মা", "সাবধানে যেও বাবা। স্কুল থেকে ফিরে এসো।", "Mother: Be careful, son. Come home after school.")
+            StoryManager.complete_target("mother")
+        else:
+            StoryManager.say("জোবায়ের", "মায়ের সঙ্গে কথা বলা দরকার।", "Zobayer: I should talk to my mother.")
+        return
+    if target == "friend":
+        if player.global_position.distance_to(Vector3(61,0,7)) < 4:
+            StoryManager.say("রাফি", "তুমি নতুন? আমার নাম রাফি।", "Rafi: Are you new here? My name is Rafi.")
+            StoryManager.complete_target("friend")
+        else:
+            StoryManager.say("জোবায়ের", "রাফির সঙ্গে পরিচিত হতে হবে।", "Zobayer: I should meet Rafi.")
+
+func _box(label: String, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+    var node := MeshInstance3D.new()
+    node.name = label
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    node.mesh = mesh
+    node.position = pos
+    node.material_override = _material(color)
+    add_child(node)
+    var body := StaticBody3D.new()
+    body.position = pos
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    collision.shape = shape
+    body.add_child(collision)
+    add_child(body)
+    return node
+
+func _material(color: Color) -> StandardMaterial3D:
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    return mat
+
+func _house(pos: Vector3, label: String, color: Color) -> void:
+    _box(label, pos+Vector3(0,1.3,0), Vector3(8,2.6,6), color)
+    _box(label+" roof", pos+Vector3(0,2.9,0), Vector3(9,0.45,7), Color("#744c38"))
+
+func _mosque(pos: Vector3) -> void:
+    _box("Village mosque", pos+Vector3(0,1.8,0), Vector3(9,3.6,8), Color("#e2dfd2"))
+    _cylinder("Mosque dome", pos+Vector3(0,3.9,0), 2.0, 1.3, Color("#4e9a83"))
+    _cylinder("Minaret", pos+Vector3(4,3.1,-3), 0.55, 6.2, Color("#e9e4d8"))
+
+func _school(pos: Vector3) -> void:
+    _box("Jiol village school", pos+Vector3(0,1.5,0), Vector3(15,3,8), Color("#d6c9a6"))
+    for i in range(4):
+        _box("School window %d" % i, pos+Vector3(-5+i*3.3,1.8,4.08), Vector3(1.2,1.2,0.12), Color("#5e8991"))
+
+func _npc(label: String, pos: Vector3, color: Color) -> Node3D:
+    var root := Node3D.new()
+    root.position = pos
+    add_child(root)
+    _cylinder("NPC body", pos+Vector3(0,0.75,0), 0.32, 1.15, color)
+    _sphere("NPC head", pos+Vector3(0,1.55,0), 0.24, Color("#8e6045"))
+    return root
+
+func _cylinder(label: String, pos: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
+    var node := MeshInstance3D.new()
+    node.name = label
+    var mesh := CylinderMesh.new()
+    mesh.top_radius = radius
+    mesh.bottom_radius = radius
+    mesh.height = height
+    node.mesh = mesh
+    node.position = pos
+    node.material_override = _material(color)
+    add_child(node)
+    return node
+
+func _sphere(label: String, pos: Vector3, radius: float, color: Color) -> MeshInstance3D:
+    var node := MeshInstance3D.new()
+    node.name = label
+    var mesh := SphereMesh.new()
+    mesh.radius = radius
+    mesh.height = radius * 2.0
+    node.mesh = mesh
+    node.position = pos
+    node.material_override = _material(color)
+    add_child(node)
+    return node
+
+func _tree(pos: Vector3) -> void:
+    _cylinder("Tree trunk", pos+Vector3(0,1.2,0), 0.25, 2.4, Color("#725039"))
+    _sphere("Tree canopy", pos+Vector3(0,3,0), 1.5, Color("#3e713d"))
