@@ -346,6 +346,17 @@ func _process(delta: float) -> void:
     for actor in actors.values():
         if not is_instance_valid(actor):
             continue
+        var distance_to_player: float = actor.global_position.distance_to(player.global_position)
+
+        if distance_to_player < 8.0:
+            var direction: Vector3 = player.global_position - actor.global_position
+            direction.y = 0.0
+
+            if direction.length() > 0.1:
+                actor.look_at(
+                    actor.global_position + direction,
+                    Vector3.UP
+                )
 
         var is_walking: bool = bool(actor.get_meta("is_walking", false))
         var phase: float = float(actor.get_instance_id() % 100) * 0.01
