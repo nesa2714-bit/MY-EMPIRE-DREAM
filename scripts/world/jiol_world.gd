@@ -26,13 +26,7 @@ func _ready() -> void:
                 player_data["position"][2]
             )
 
-    StoryManager.target_index = 0
-    StoryManager.mission_changed.emit("স্কুলব্যাগ সংগ্রহ করো")
-    StoryManager.say(
-        "জোবায়ের",
-        "মা, আজ আমার স্কুলে যাওয়ার প্রথম দিন।",
-        "Zobayer: Ma, today is my first day at school."
-    )
+            StoryManager.start_story()
 
 func _make_lighting() -> void:
     var world_env := WorldEnvironment.new()
