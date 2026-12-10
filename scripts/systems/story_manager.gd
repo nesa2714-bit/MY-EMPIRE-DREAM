@@ -60,11 +60,8 @@ func complete_target(target: String = "") -> void:
         return
 
     target_index += 1
-
-    if target_index < missions.size():
-        mission_changed.emit(missions[target_index]["title"])
-    else:
-        mission_changed.emit("প্রথম দিনের কাজ শেষ")
+    current_mission = target_index
+    show_current_mission()
 
 func start_story() -> void:
     current_mission = 0
@@ -73,6 +70,7 @@ func start_story() -> void:
 
 func show_current_mission() -> void:
     if current_mission >= missions.size():
+        mission_changed.emit("প্রথম দিনের কাজ শেষ")
         say("গল্প", "এই অধ্যায়ের কাজ শেষ।")
         return
 
@@ -82,4 +80,18 @@ func show_current_mission() -> void:
         mission["speaker"],
         mission["dialogue"],
         mission["subtitle"]
-    
+    )
+
+func complete_mission() -> void:
+    if current_mission >= missions.size():
+        return
+
+    current_mission += 1
+    target_index = current_mission
+    show_current_mission()
+
+func get_english_subtitle() -> String:
+    if current_mission >= missions.size():
+        return ""
+
+    return missions[current_mission]["subtitle"]
