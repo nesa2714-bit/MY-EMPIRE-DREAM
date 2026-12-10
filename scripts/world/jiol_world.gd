@@ -165,34 +165,68 @@ func _school(pos: Vector3) -> void:
     for i in range(4):
         _box("School window %d" % i, pos+Vector3(-5+i*3.3,1.8,4.08), Vector3(1.2,1.2,0.12), Color("#5e8991"))
 
+
 func _npc(label: String, pos: Vector3, color: Color) -> Node3D:
     var root := Node3D.new()
     root.name = label
     root.position = pos
     add_child(root)
 
-    var body := MeshInstance3D.new()
-    body.name = "NPC body"
-    var body_mesh := CylinderMesh.new()
-    body_mesh.top_radius = 0.32
-    body_mesh.bottom_radius = 0.32
-    body_mesh.height = 1.15
-    body.mesh = body_mesh
-    body.position = Vector3(0, 0.75, 0)
-    body.material_override = _material(color)
-    root.add_child(body)
+    # Torso
+    var torso := MeshInstance3D.new()
+    var torso_mesh := CapsuleMesh.new()
+    torso_mesh.radius = 0.25
+    torso_mesh.height = 0.85
+    torso.mesh = torso_mesh
+    torso.position = Vector3(0, 1.05, 0)
+    torso.material_override = _material(color)
+    root.add_child(torso)
 
+    # Head
     var head := MeshInstance3D.new()
-    head.name = "NPC head"
     var head_mesh := SphereMesh.new()
-    head_mesh.radius = 0.24
-    head_mesh.height = 0.48
+    head_mesh.radius = 0.19
+    head_mesh.height = 0.38
     head.mesh = head_mesh
-    head.position = Vector3(0, 1.55, 0)
-    head.material_override = _material(Color("#8e6045"))
+    head.position = Vector3(0, 1.72, 0)
+    head.material_override = _material(Color("#a87556"))
     root.add_child(head)
 
+    # Hair
+    var hair := MeshInstance3D.new()
+    var hair_mesh := SphereMesh.new()
+    hair_mesh.radius = 0.195
+    hair_mesh.height = 0.22
+    hair.mesh = hair_mesh
+    hair.position = Vector3(0, 1.85, -0.035)
+    hair.material_override = _material(Color("#25201c"))
+    root.add_child(hair)
+
+    # Arms
+    for side in [-1.0, 1.0]:
+        var arm := MeshInstance3D.new()
+        var arm_mesh := CapsuleMesh.new()
+        arm_mesh.radius = 0.085
+        arm_mesh.height = 0.65
+        arm.mesh = arm_mesh
+        arm.position = Vector3(side * 0.31, 1.05, 0)
+        arm.rotation.z = side * -0.12
+        arm.material_override = _material(color)
+        root.add_child(arm)
+
+    # Legs
+    for side in [-1.0, 1.0]:
+        var leg := MeshInstance3D.new()
+        var leg_mesh := CapsuleMesh.new()
+        leg_mesh.radius = 0.105
+        leg_mesh.height = 0.72
+        leg.mesh = leg_mesh
+        leg.position = Vector3(side * 0.13, 0.36, 0)
+        leg.material_override = _material(Color("#343b4a"))
+        root.add_child(leg)
+
     return root
+
 
 func _cylinder(label: String, pos: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
     var node := MeshInstance3D.new()
