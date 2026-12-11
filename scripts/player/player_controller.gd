@@ -53,7 +53,7 @@ func _unhandled_input(event: InputEvent) -> void:
         elif not event.pressed and event.index == camera_drag_index:
             camera_drag_index = -1
     elif event is InputEventScreenDrag and event.index == camera_drag_index:
-        var delta := event.position - last_drag
+        var delta: Vector2 = event.position - last_drag
         last_drag = event.position
         pivot.rotate_y(-delta.x * look_sensitivity)
         pivot.rotation.x = clamp(pivot.rotation.x - delta.y * look_sensitivity, -0.75, 0.45)
