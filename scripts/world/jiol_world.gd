@@ -60,6 +60,20 @@ func _make_village() -> void:
     actors["mother"] = _npc("মা", Vector3(-14,0,1), Color("#874c70"))
     actors["father"] = _npc("বাবা", Vector3(-5,0,5), Color("#9c8057"))
     actors["friend"] = _npc("ইয়ামিন", Vector3(61,0,7), Color("#b66c36"))
+    actors["mother"].set_meta("patrol_points", [
+        Vector3(-16, 0, 1),
+        Vector3(-12, 0, 1)
+    ])
+
+    actors["father"].set_meta("patrol_points", [
+        Vector3(-7, 0, 5),
+        Vector3(-3, 0, 5)
+    ])
+
+    actors["friend"].set_meta("patrol_points", [
+        Vector3(58, 0, 7),
+        Vector3(64, 0, 7)
+    ])
     props["bag"] = _box("School bag", Vector3(-4,0.45,10), Vector3(0.6,0.8,0.4), Color("#543b2b"))
     actors["school"] = null
 
@@ -346,21 +360,40 @@ func _process(delta: float) -> void:
     for actor in actors.values():
         if not is_instance_valid(actor):
             continue
+
         var distance_to_player: float = actor.global_position.distance_to(player.global_position)
+        var is_walking: bool = false
+        var patrol_points: Array = actor.get_meta("patrol_points", [])
 
-        if distance_to_player < 8.0:
-            var direction: Vector3 = player.global_position - actor.global_position
-            direction.y = 0.0
+        if distance_to_player < 3.0:
+            var face_direction: Vector3 = player.global_position - actor.global_position
+            face_direction.y = 0.0
 
-            if direction.length() > 0.1:
-                actor.look_at(
-                    actor.global_position + direction,
-                    Vector3.UP
-                )
+            if face_direction.length() > 0.1:
+                actor.look_at(actor.global_position + face_direction, Vector3.UP)
 
-        var is_walking: bool = bool(actor.get_meta("is_walking", false))
+        elif patrol_points.size() >= 2:
+            var wait_time: float = float(actor.get_meta("patrol_wait", 0.0))
+            wait_time = maxf(0.0, wait_time - delta)
+            actor.set_meta("patrol_wait", wait_time)
+
+            if wait_time <= 0.0:
+                var patrol_index: int = int(actor.get_meta("patrol_index", 0))
+                var target: Vector3 = patrol_points[patrol_index]
+                var direction: Vector3 = target - actor.global_position
+                direction.y = 0.0
+
+                if direction.length() > 0.25:
+                    direction = direction.normalized()
+                    actor.global_position += direction * 1.2 * delta
+                    actor.look_at(actor.global_position + direction, Vector3.UP)
+                    is_walking = true
+                else:
+                    patrol_index = 1 - patrol_index
+                    actor.set_meta("patrol_index", patrol_index)
+                    actor.set_meta("patrol_wait", 2.0)
+
         var phase: float = float(actor.get_instance_id() % 100) * 0.01
-
         var arm_left := actor.get_node_or_null("ArmLeft")
         var arm_right := actor.get_node_or_null("ArmRight")
         var leg_left := actor.get_node_or_null("LegLeft")
