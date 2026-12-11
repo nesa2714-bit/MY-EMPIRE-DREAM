@@ -420,12 +420,11 @@ func _process(delta: float) -> void:
                     actor.set_meta("patrol_index", patrol_index)
                     actor.set_meta("patrol_wait", 2.0)
 
-        var phase: float = float(actor.get_instance_id() % 100) * 0.01
-        var arm_left := actor.get_node_or_null("ArmLeft")
-        var arm_right := actor.get_node_or_null("ArmRight")
-        var leg_left := actor.get_node_or_null("LegLeft")
-        var leg_right := actor.get_node_or_null("LegRight")
-        var torso := actor.get_node_or_null("Torso")
+        var arm_left: Node3D = actor.get_node_or_null("ArmLeft") as Node3D
+var arm_right: Node3D = actor.get_node_or_null("ArmRight") as Node3D
+var leg_left: Node3D = actor.get_node_or_null("LegLeft") as Node3D
+var leg_right: Node3D = actor.get_node_or_null("LegRight") as Node3D
+var torso: Node3D = actor.get_node_or_null("Torso") as Node3D
 
         if is_walking:
             var swing: float = sin(animation_clock * 5.0 + phase)
