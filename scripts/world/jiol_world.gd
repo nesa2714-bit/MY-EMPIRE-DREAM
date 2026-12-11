@@ -126,6 +126,30 @@ func _interact() -> void:
             StoryManager.complete_target("friend")
         else:
             StoryManager.say("জোবায়ের", "ইয়ামিনের সঙ্গে পরিচিত হতে হবে।", "Zobayer: I should meet Yeamin.")
+    if target == "":
+        var nearest_name: String = ""
+        var nearest_distance: float = 999.0
+
+        for actor_name in ["mother", "father", "friend"]:
+            var actor = actors[actor_name]
+            var distance: float = player.global_position.distance_to(actor.global_position)
+
+            if distance < nearest_distance:
+                nearest_distance = distance
+                nearest_name = actor_name
+
+        if nearest_distance > 4.0:
+            StoryManager.say("জোবায়ের", "এখানে কথা বলার মতো কেউ কাছে নেই।")
+            return
+
+        _face_player(nearest_name)
+
+        if nearest_name == "mother":
+            StoryManager.say("মা", "বাবা, আজ তোমার দিন কেমন কাটল?", "Mother: How was your day?")
+        elif nearest_name == "father":
+            StoryManager.say("বাবা", "বাবা, নিজের স্বপ্ন পূরণ করতে হলে পরিশ্রম করতে হবে।", "Father: Work hard to achieve your dreams.")
+        elif nearest_name == "friend":
+            StoryManager.say("ইয়ামিন", "চলো বন্ধু, আজ গ্রামে একটু ঘুরে আসি।", "Yeamin: Come on friend, let's explore the village.")
 
 func _face_player(actor_name: String) -> void:
     if not actors.has(actor_name):
