@@ -74,6 +74,9 @@ func _make_village() -> void:
         Vector3(58, 0, 7),
         Vector3(64, 0, 7)
     ])
+    actors["mother"].set_meta("activity", "housework")
+    actors["father"].set_meta("activity", "rest")
+    actors["friend"].set_meta("activity", "play")
     props["bag"] = _box("School bag", Vector3(-4,0.45,10), Vector3(0.6,0.8,0.4), Color("#543b2b"))
     actors["school"] = null
 
