@@ -447,6 +447,27 @@ func _process(delta: float) -> void:
                 leg_left.rotation.z = 0.0
             if leg_right:
                 leg_right.rotation.z = 0.0
+        var activity: String = str(actor.get_meta("activity", ""))
+
+        if not is_walking:
+            if activity == "housework":
+                if arm_left:
+                    arm_left.rotation.z = sin(animation_clock * 2.5) * 0.30
+                if arm_right:
+                    arm_right.rotation.z = sin(animation_clock * 2.5 + 1.5) * 0.30
+
+            elif activity == "rest":
+                if arm_left:
+                    arm_left.rotation.z = -0.18
+                if arm_right:
+                    arm_right.rotation.z = 0.18
+
+            elif activity == "play":
+                var play_motion: float = sin(animation_clock * 3.5)
+                if arm_left:
+                    arm_left.rotation.z = play_motion * 0.45
+                if arm_right:
+                    arm_right.rotation.z = -play_motion * 0.45
 
         if torso:
             var breathing: float = sin(animation_clock * 1.5 + phase) * 0.008
